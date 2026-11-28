@@ -698,7 +698,7 @@ p, h1, h2, h3 { margin: 0; }
 .more-copy small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 
 /* ── 확인 창 ───────────────────────── */
-.overlay:has(.modal) { align-items: center; padding: 24px; }
+.overlay-center { align-items: center; padding: 24px; }
 .modal {
   width: 100%;
   max-width: 320px;
@@ -786,7 +786,7 @@ p, h1, h2, h3 { margin: 0; }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 @media (min-width: 560px) {
-  .overlay:not(:has(.modal)) { align-items: center; padding: 24px; }
+  .overlay { align-items: center; padding: 24px; }
   .sheet { border-radius: 24px; height: min(92vh, 820px); max-height: 92vh; }
   .sheet-small { height: auto; max-height: 86vh; }
 }
