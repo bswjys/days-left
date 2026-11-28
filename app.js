@@ -217,7 +217,7 @@
       ? '<span class="dday is-done">완료</span>'
       : `<span class="dday${diff === 0 ? ' is-today' : ''}">${ddayText(diff)}</span>`;
     const meta = it.done
-      ? `${prettyDate(it.date)} · ${relText(diff)}`
+      ? `${prettyDate(it.date)} 마감`
       : `${prettyDate(it.date)} · ${relText(diff)}`;
     const actions = it.done
       ? `<button type="button" class="act restore" data-restore="${it.id}">되돌리기</button>
