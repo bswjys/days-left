@@ -1,0 +1,20 @@
+{
+  "name": "남은날수 · 생활 D-day",
+  "short_name": "남은날수",
+  "description": "세탁물 찾는 날, 베페 택배 예정일, 티켓 만료일까지 — 알림이 따로 안 오는 생활 속 날짜를 1, 2, 3번째로 세어 드려요.",
+  "id": "/days-left/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["lifestyle", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

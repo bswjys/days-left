@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>남은날수 · 생활 D-day</title>
+<meta name="description" content="세탁물 찾는 날, 베페 택배 예정일, 티켓 만료일까지 — 알림이 따로 안 오는 생활 속 날짜를 1, 2, 3번째로 세어 드려요.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="남은날수">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="./icon.svg" alt="" width="40" height="40">
+      <div class="brand-copy">
+        <p class="brand-sub">생활 D-day</p>
+        <h1 class="brand-title">남은날수</h1>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="backupBtn" aria-label="백업·복원 열기" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v11"/><path d="M7.5 9.5 12 14l4.5-4.5"/><path d="M4.5 16.5v2A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-2"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="summary" aria-label="전체 요약">
+    <div class="stat">
+      <span class="stat-num" id="statActive">0</span>
+      <span class="stat-label">진행 중</span>
+    </div>
+    <div class="stat soon">
+      <span class="stat-num" id="statSoon">0</span>
+      <span class="stat-label">오늘·내일</span>
+    </div>
+    <div class="stat done">
+      <span class="stat-num" id="statDone">0</span>
+      <span class="stat-label">완료됨</span>
+    </div>
+  </section>
+
+  <div class="seg tabs" id="tabSeg" role="tablist" aria-label="진행 중·완료함">
+    <button type="button" role="tab" data-tab="active" aria-selected="true">진행 중 <span class="seg-count" id="tabActiveCount">0</span></button>
+    <button type="button" role="tab" data-tab="done" aria-selected="false">완료함 <span class="seg-count" id="tabDoneCount">0</span></button>
+  </div>
+
+  <div class="filters">
+    <div class="search">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <circle cx="10.6" cy="10.6" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M15.6 15.6 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input type="search" id="searchInput" placeholder="제목 · 메모 검색" autocomplete="off" enterkeyhint="search" aria-label="검색">
+      <button type="button" class="search-clear" id="searchClear" aria-label="검색 지우기" hidden>×</button>
+    </div>
+
+    <div class="chip-row cats" id="catFilters" role="tablist" aria-label="카테고리 필터">
+      <button type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
+      <button type="button" role="tab" data-cat="laundry" aria-selected="false">🧺 세탁물</button>
+      <button type="button" role="tab" data-cat="parcel" aria-selected="false">📦 택배예정</button>
+      <button type="button" role="tab" data-cat="booking" aria-selected="false">🎪 베페/예약</button>
+      <button type="button" role="tab" data-cat="repair" aria-selected="false">🔧 수리/AS</button>
+      <button type="button" role="tab" data-cat="document" aria-selected="false">📄 서류/민원</button>
+      <button type="button" role="tab" data-cat="ticket" aria-selected="false">🎟️ 티켓/쿠폰</button>
+      <button type="button" role="tab" data-cat="etc" aria-selected="false">📌 기타</button>
+    </div>
+  </div>
+
+  <ul class="cards" id="itemList" aria-label="남은날수 목록"></ul>
+
+  <div class="empty" id="emptyState" hidden>
+    <div class="empty-art" aria-hidden="true">⏳</div>
+    <p class="empty-title" id="emptyTitle">아직 챙길 게 없어요</p>
+    <p class="empty-desc" id="emptyDesc">세탁물 찾는 날, 베페 택배 예정일처럼<br>알림이 따로 안 오는 것들을 적어 두면<br><span class="empty-cta">＋ 새 항목으로 첫 날짜를 담아 보세요</span></p>
+  </div>
+</div>
+
+<button type="button" class="fab" id="addBtn"><span aria-hidden="true">＋</span> 새 항목</button>
+
+<!-- ── 추가·수정 시트 ───────────────────────────── -->
+<div class="overlay" id="addWrap" hidden>
+  <div class="sheet sheet-full" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-head">
+      <button type="button" class="sheet-text" id="addClose">닫기</button>
+      <h2 class="sheet-title" id="addTitle">새 항목</h2>
+      <button type="button" class="sheet-text strong" id="addSave">저장</button>
+    </div>
+
+    <div class="sheet-body" id="addBody">
+      <section class="field">
+        <p class="field-label">자주 쓰는 항목 <span class="field-aside">한 번에 채우기</span></p>
+        <div class="preset-grid" id="presetGrid"></div>
+      </section>
+
+      <section class="field">
+        <label class="field-label" for="fTitle">무엇을 챙길까요?</label>
+        <input id="fTitle" class="input" placeholder="예: 세탁물 찾기, 베페 택배" autocomplete="off" maxlength="60">
+      </section>
+
+      <section class="field">
+        <p class="field-label">종류</p>
+        <div class="chip-row cats" id="catSeg" role="tablist" aria-label="종류 선택">
+          <button type="button" role="tab" data-cat="laundry" aria-selected="false">🧺 세탁물</button>
+          <button type="button" role="tab" data-cat="parcel" aria-selected="false">📦 택배예정</button>
+          <button type="button" role="tab" data-cat="booking" aria-selected="false">🎪 베페/예약</button>
+          <button type="button" role="tab" data-cat="repair" aria-selected="false">🔧 수리/AS</button>
+          <button type="button" role="tab" data-cat="document" aria-selected="false">📄 서류/민원</button>
+          <button type="button" role="tab" data-cat="ticket" aria-selected="false">🎟️ 티켓/쿠폰</button>
+          <button type="button" role="tab" data-cat="etc" aria-selected="false">📌 기타</button>
+        </div>
+      </section>
+
+      <section class="field">
+        <label class="field-label" for="fDate">언제까지?</label>
+        <div class="chip-row quick" id="dateQuick" aria-label="며칠 뒤 빠른 선택"></div>
+        <input type="date" id="fDate" class="input">
+        <p class="calc" id="datePreview"></p>
+      </section>
+
+      <section class="field">
+        <label class="field-label" for="fMemo">한 줄 메모 <span class="field-aside">선택</span></label>
+        <input id="fMemo" class="input" placeholder="예: 맑은세탁 · 접수 1234 · 010-1234-5678" autocomplete="off" maxlength="120">
+      </section>
+
+      <section class="field">
+        <p class="field-label">보관증·영수증 사진 <span class="field-aside">1장</span></p>
+        <div class="photo-slot" id="photoSlot"></div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <p class="field-hint">세탁 접수증, 베페 영수증, 티켓을 찍어 두면 찾을 때 편해요.<br>사진을 누르면 크게 볼 수 있어요.</p>
+      </section>
+
+      <button type="button" class="form-delete" id="formDelete" hidden>이 항목 삭제</button>
+      <p class="sheet-foot-note">이 기기에만 저장돼요. 폰을 바꾸기 전엔 꼭 백업해 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 백업·복원 시트 ───────────────────────────── -->
+<div class="overlay" id="backupWrap" hidden>
+  <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <button type="button" class="sheet-text" id="backupClose">닫기</button>
+      <h2 class="sheet-title" id="backupTitle">백업 · 복원</h2>
+      <span class="sheet-text ghosted" aria-hidden="true">&nbsp;</span>
+    </div>
+    <div class="sheet-body">
+      <p class="more-desc">목록과 사진을 한 파일(JSON)로 내려받아 두면, 폰을 바꾸거나 지웠을 때 그대로 되살릴 수 있어요.</p>
+      <div class="more-info" id="backupInfo"></div>
+      <button type="button" class="more-btn" id="exportBtn">
+        <span class="more-icon" aria-hidden="true">⬇️</span>
+        <span class="more-copy"><strong>JSON 내보내기</strong><small>사진까지 함께 저장해요</small></span>
+      </button>
+      <button type="button" class="more-btn" id="importBtn">
+        <span class="more-icon" aria-hidden="true">⬆️</span>
+        <span class="more-copy"><strong>JSON 가져오기</strong><small>지금 목록은 백업 내용으로 바뀌어요</small></span>
+      </button>
+      <input type="file" id="importInput" accept=".json,application/json" hidden>
+      <p class="sheet-foot-note">실시간 공유는 없어요. 이 기기의 저장 공간에만 남습니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 사진 크게 보기 ───────────────────────────── -->
+<div class="zoom" id="zoomWrap" hidden>
+  <button type="button" class="zoom-close" id="zoomClose" aria-label="사진 닫기">×</button>
+  <img id="zoomImg" alt="첨부한 사진 크게 보기">
+</div>
+
+<!-- ── 확인 창 ───────────────────────────── -->
+<div class="overlay" id="confirmWrap" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">확인</h3>
+    <p id="confirmDesc"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="confirmCancel">취소</button>
+      <button type="button" class="btn primary" id="confirmOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./crop.js?v=1"></script>
+<script src="./app.js?v=1"></script>
+</body>
+</html>
