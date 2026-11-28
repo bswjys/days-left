@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>남은날수 · 생활 D-day</title>
-<meta name="description" content="세탁물 찾는 날, 베페 택배 예정일, 티켓 만료일까지 — 알림이 따로 안 오는 생활 속 날짜를 1, 2, 3번째로 세어 드려요.">
+<meta name="description" content="세탁물 찾는 날, 시험 날짜, 기념일까지 — 알림이 따로 안 오는 생활 속 날짜를 1, 2, 3번째로 세어 드려요.">
 <meta name="theme-color" content="#F2F4F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./styles.css?v=1">
+<link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
 <div class="app" id="app">
@@ -66,10 +66,10 @@
       <button type="button" role="tab" data-cat="all" aria-selected="true">전체</button>
       <button type="button" role="tab" data-cat="laundry" aria-selected="false">🧺 세탁물</button>
       <button type="button" role="tab" data-cat="parcel" aria-selected="false">📦 택배예정</button>
-      <button type="button" role="tab" data-cat="booking" aria-selected="false">🎪 베페/예약</button>
+      <button type="button" role="tab" data-cat="exam" aria-selected="false">📝 시험</button>
       <button type="button" role="tab" data-cat="repair" aria-selected="false">🔧 수리/AS</button>
       <button type="button" role="tab" data-cat="document" aria-selected="false">📄 서류/민원</button>
-      <button type="button" role="tab" data-cat="ticket" aria-selected="false">🎟️ 티켓/쿠폰</button>
+      <button type="button" role="tab" data-cat="anniv" aria-selected="false">🎉 기념일</button>
       <button type="button" role="tab" data-cat="etc" aria-selected="false">📌 기타</button>
     </div>
   </div>
@@ -79,7 +79,7 @@
   <div class="empty" id="emptyState" hidden>
     <div class="empty-art" aria-hidden="true">⏳</div>
     <p class="empty-title" id="emptyTitle">아직 챙길 게 없어요</p>
-    <p class="empty-desc" id="emptyDesc">세탁물 찾는 날, 베페 택배 예정일처럼<br>알림이 따로 안 오는 것들을 적어 두면<br><span class="empty-cta">＋ 새 항목으로 첫 날짜를 담아 보세요</span></p>
+    <p class="empty-desc" id="emptyDesc">세탁물 찾는 날, 시험·기념일처럼<br>알림이 따로 안 오는 것들을 적어 두면<br><span class="empty-cta">＋ 새 항목으로 첫 날짜를 담아 보세요</span></p>
   </div>
 </div>
 
@@ -102,7 +102,7 @@
 
       <section class="field">
         <label class="field-label" for="fTitle">무엇을 챙길까요?</label>
-        <input id="fTitle" class="input" placeholder="예: 세탁물 찾기, 베페 택배" autocomplete="off" maxlength="60">
+        <input id="fTitle" class="input" placeholder="예: 세탁물 찾기, 택배, 시험" autocomplete="off" maxlength="60">
       </section>
 
       <section class="field">
@@ -110,10 +110,10 @@
         <div class="chip-row cats" id="catSeg" role="tablist" aria-label="종류 선택">
           <button type="button" role="tab" data-cat="laundry" aria-selected="false">🧺 세탁물</button>
           <button type="button" role="tab" data-cat="parcel" aria-selected="false">📦 택배예정</button>
-          <button type="button" role="tab" data-cat="booking" aria-selected="false">🎪 베페/예약</button>
+          <button type="button" role="tab" data-cat="exam" aria-selected="false">📝 시험</button>
           <button type="button" role="tab" data-cat="repair" aria-selected="false">🔧 수리/AS</button>
           <button type="button" role="tab" data-cat="document" aria-selected="false">📄 서류/민원</button>
-          <button type="button" role="tab" data-cat="ticket" aria-selected="false">🎟️ 티켓/쿠폰</button>
+          <button type="button" role="tab" data-cat="anniv" aria-selected="false">🎉 기념일</button>
           <button type="button" role="tab" data-cat="etc" aria-selected="false">📌 기타</button>
         </div>
       </section>
@@ -134,7 +134,7 @@
         <p class="field-label">보관증·영수증 사진 <span class="field-aside">1장</span></p>
         <div class="photo-slot" id="photoSlot"></div>
         <input type="file" id="photoInput" accept="image/*" hidden>
-        <p class="field-hint">세탁 접수증, 베페 영수증, 티켓을 찍어 두면 찾을 때 편해요.<br>사진을 누르면 크게 볼 수 있어요.</p>
+        <p class="field-hint">세탁 접수증이나 시험 접수증을 찍어 두면 찾을 때 편해요.<br>사진을 누르면 크게 볼 수 있어요.</p>
       </section>
 
       <button type="button" class="form-delete" id="formDelete" hidden>이 항목 삭제</button>
@@ -189,7 +189,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="./crop.js?v=1"></script>
-<script src="./app.js?v=1"></script>
+<script src="./crop.js?v=2"></script>
+<script src="./app.js?v=2"></script>
 </body>
 </html>

@@ -183,10 +183,10 @@ def build_seed(receipt_url):
     return [
         seed_item("seed-laundry", "세탁물 찾기", "laundry", add_days(TODAY, -2),
                   memo="맑은세탁 · 접수 1234 · 02-123-4567", photo=receipt_url, created=1),
-        seed_item("seed-today", "베페 택배", "parcel", TODAY,
-                  memo="베페 2층 · 010-1234-5678", created=2),
-        seed_item("seed-d1", "티켓 만료", "ticket", add_days(TODAY, 1),
-                  memo="CGV 예매 2매", created=3),
+        seed_item("seed-today", "택배 도착", "parcel", TODAY,
+                  memo="현관 앞 · 010-1234-5678", created=2),
+        seed_item("seed-d1", "결혼기념일", "anniv", add_days(TODAY, 1),
+                  memo="결혼 9주년", created=3),
         seed_item("seed-d2", "수리 접수", "repair", add_days(TODAY, 2), created=4),
         seed_item("seed-d5", "서류 제출", "document", add_days(TODAY, 5),
                   memo="주민센터 3번 창구", created=5),
@@ -300,10 +300,10 @@ async def run():
         check("manifest 테마", manifest.get("theme_color") == "#F2F4F6")
         check("manifest standalone", manifest.get("display") == "standalone")
         sw = await page0.evaluate("fetch('./sw.js').then(r => r.text())")
-        check("sw 캐시 이름 days-left-v1", "days-left-v1" in sw)
+        check("sw 캐시 이름 days-left-v2", "days-left-v2" in sw)
         check("sw에 crop.js 프리캐시", "crop.js" in sw)
         html = await page0.evaluate("fetch('./index.html').then(r => r.text())")
-        check("index ?v=1", "styles.css?v=1" in html and "app.js?v=1" in html and "crop.js?v=1" in html)
+        check("index ?v=2", "styles.css?v=2" in html and "app.js?v=2" in html and "crop.js?v=2" in html)
         check("아이폰 화면 고정(viewport)", "user-scalable=no" in html and "viewport-fit=cover" in html)
         css = await page0.evaluate("fetch('./styles.css').then(r => r.text())")
         check("가로 넘침 방지(css)", "overflow-x: hidden" in css)
@@ -341,7 +341,7 @@ async def run():
         check("D-day 순서 D+2 → 오늘! → D-1 → D-2 → D-5",
               ddays == ["D+2", "오늘!", "D-1", "D-2", "D-5"], str(ddays))
         titles = [t.strip() for t in await page1.locator(".item .item-title").all_inner_texts()]
-        check("임박순 제목 순서", titles == ["세탁물 찾기", "베페 택배", "티켓 만료", "수리 접수", "서류 제출"], str(titles))
+        check("임박순 제목 순서", titles == ["세탁물 찾기", "택배 도착", "결혼기념일", "수리 접수", "서류 제출"], str(titles))
         classes = await page1.evaluate("() => Array.from(document.querySelectorAll('.item')).map(el => el.className)")
         check("지난 항목은 빨강(past)", "tone-past" in classes[0], classes[0])
         check("오늘 항목은 빨강(today)", "tone-today" in classes[1], classes[1])
@@ -419,7 +419,7 @@ async def run():
         await page1.click('#tabSeg button[data-tab="done"]')
         await page1.wait_for_timeout(250)
         check("완료함 3개", await page1.locator(".item").count() == 3)
-        check("방금 완료한 항목이 맨 위", "베페 택배" in (await page1.inner_text(".item:nth-child(1)")))
+        check("방금 완료한 항목이 맨 위", "택배 도착" in (await page1.inner_text(".item:nth-child(1)")))
         await page1.click('[data-restore="seed-today"]')
         await page1.wait_for_timeout(400)
         check("되돌리면 완료함 2개", await page1.locator(".item").count() == 2)
@@ -456,17 +456,17 @@ async def run():
         check("세탁물 필터 결과", "세탁물 찾기" in (await page2.inner_text(".item")))
         check("필터 선택 표시", await page2.get_attribute('#catFilters button[data-cat="laundry"]', "aria-selected") == "true")
         check("필터에서도 순번 1부터", (await page2.inner_text(".item .num")) == "1")
-        await page2.click('#catFilters button[data-cat="ticket"]')
+        await page2.click('#catFilters button[data-cat="anniv"]')
         await page2.wait_for_timeout(250)
-        check("티켓 필터 1개", await page2.locator(".item").count() == 1
-              and "티켓 만료" in (await page2.inner_text(".item")))
+        check("기념일 필터 1개", await page2.locator(".item").count() == 1
+              and "결혼기념일" in (await page2.inner_text(".item")))
         await page2.click('#catFilters button[data-cat="all"]')
         await page2.wait_for_timeout(200)
 
         await page2.fill("#searchInput", "010-1234")
         await page2.wait_for_timeout(300)
         check("메모 검색", await page2.locator(".item").count() == 1
-              and "베페 택배" in (await page2.inner_text(".item")))
+              and "택배 도착" in (await page2.inner_text(".item")))
         await page2.fill("#searchInput", "세탁")
         await page2.wait_for_timeout(300)
         check("제목 검색", await page2.locator(".item").count() == 1)
@@ -481,6 +481,49 @@ async def run():
         check("검색어도 비워짐", (await page2.input_value("#searchInput")) == "")
 
         # ─────────────────────────────────────────────
+        print("\n[5-2] 예전 종류 키 호환(베페/예약 · 티켓/쿠폰 → 시험 · 기념일)")
+        legacy = [
+            seed_item("old-booking", "버스 필기시험", "booking", add_days(TODAY, 2), created=1),
+            seed_item("old-ticket", "결혼기념일", "ticket", add_days(TODAY, 3), created=2),
+            seed_item("old-babyfair", "장신대 원서접수", "babyfair", add_days(TODAY, 4), created=3),
+            seed_item("old-coupon", "아이 생일", "coupon", add_days(TODAY, 5), created=4),
+        ]
+        ctx2b, page2b = await new_page(browser, seed=legacy)
+        await goto(page2b, port)
+        await page2b.wait_for_timeout(250)
+        check("예전 키 항목 4개 유지", await page2b.locator(".item").count() == 4,
+              f"{await page2b.locator('.item').count()}개")
+        cats = await page2b.evaluate("() => window.__daysleft.items.map(i => i.cat)")
+        check("예전 키 → 새 키로 읽음", cats == ["exam", "anniv", "exam", "anniv"], str(cats))
+        cards = await page2b.locator(".item").all_inner_texts()
+        check("booking → 📝 시험 표시", "📝 시험" in cards[0], cards[0])
+        check("ticket → 🎉 기념일 표시", "🎉 기념일" in cards[1], cards[1])
+        check("babyfair/coupon 도 매핑", "📝 시험" in cards[2] and "🎉 기념일" in cards[3], str(cards[2:]))
+        check("예전 제목은 그대로", [t.strip() for t in await page2b.locator(".item .item-title").all_inner_texts()]
+              == ["버스 필기시험", "결혼기념일", "장신대 원서접수", "아이 생일"])
+        await page2b.click('#catFilters button[data-cat="exam"]')
+        await page2b.wait_for_timeout(250)
+        check("시험 필터에 예전 항목 2개", await page2b.locator(".item").count() == 2)
+        await page2b.click('#catFilters button[data-cat="anniv"]')
+        await page2b.wait_for_timeout(250)
+        check("기념일 필터에 예전 항목 2개", await page2b.locator(".item").count() == 2)
+        await page2b.click('#catFilters button[data-cat="all"]')
+        await page2b.wait_for_timeout(250)
+        chips = " ".join(await page2b.locator("#catFilters button").all_inner_texts())
+        check("필터 칩에 베페·티켓 없음", "베페" not in chips and "티켓" not in chips, chips)
+        check("필터 칩에 시험·기념일", "📝 시험" in chips and "🎉 기념일" in chips, chips)
+        overflow = await page2b.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        check("390 홈 가로 넘침 0(새 칩)", overflow <= 1, f"{overflow}px")
+        await page2b.screenshot(path=os.path.join(SHOTS, "06_updated_home_390.png"))
+        check("06_updated_home_390.png", os.path.getsize(os.path.join(SHOTS, "06_updated_home_390.png")) > 20000)
+        await page2b.click(".item:nth-child(1) [data-done]")
+        await page2b.wait_for_timeout(400)
+        saved = await stored_items(page2b)
+        check("저장할 때도 새 키로 기록", sorted(i["cat"] for i in saved) == ["anniv", "anniv", "exam", "exam"],
+              str(sorted(i["cat"] for i in saved)))
+        await ctx2b.close()
+
+        # ─────────────────────────────────────────────
         print("\n[6] 새 항목 · 생활 프리셋 · 며칠 뒤 계산기")
         ctx3, page3 = await new_page(browser)
         await goto(page3, port)
@@ -489,8 +532,15 @@ async def run():
         check("제목 '새 항목'", (await page3.inner_text("#addTitle")) == "새 항목")
         check("프리셋 6종", await page3.locator("#presetGrid button").count() == 6)
         preset_text = " ".join(await page3.locator("#presetGrid button").all_inner_texts())
-        check("프리셋 문구", all(k in preset_text for k in ["세탁물 찾기", "택배 도착예정", "베페·예약배송", "수리/AS 찾기", "서류·민원", "티켓·쿠폰"]),
+        check("프리셋 문구", all(k in preset_text for k in ["세탁물 찾기", "택배 도착예정", "시험", "수리/AS 찾기", "서류·민원", "기념일"]),
               preset_text)
+        check("프리셋에 베페·티켓 없음", "베페" not in preset_text and "티켓" not in preset_text, preset_text)
+        placeholder = (await page3.get_attribute("#fTitle", "placeholder")) or ""
+        check("placeholder 수정", "베페" not in placeholder and "시험" in placeholder, placeholder)
+        cat_chips = " ".join(await page3.locator("#catSeg button").all_inner_texts())
+        check("종류 칩 시험·기념일", "📝 시험" in cat_chips and "🎉 기념일" in cat_chips
+              and "베페" not in cat_chips and "티켓" not in cat_chips, cat_chips)
+        check("종류 칩 7종", await page3.locator("#catSeg button").count() == 7)
         check("기본 날짜 = 내일", (await page3.input_value("#fDate")) == iso(add_days(TODAY, 1)),
               await page3.input_value("#fDate"))
         check("기본 날짜 미리보기", pretty(add_days(TODAY, 1)) + " · 1일 남음" == (await page3.inner_text("#datePreview")),
@@ -508,6 +558,23 @@ async def run():
               and await page3.get_attribute('#catSeg button[data-cat="parcel"]', "aria-selected") == "true")
         await page3.screenshot(path=os.path.join(SHOTS, "02_add_modal_390.png"))
         check("02_add_modal_390.png", os.path.getsize(os.path.join(SHOTS, "02_add_modal_390.png")) > 20000)
+
+        await page3.click('#presetGrid button[data-preset="exam"]')
+        await page3.wait_for_timeout(150)
+        check("시험 프리셋 → 제목", (await page3.input_value("#fTitle")) == "시험",
+              await page3.input_value("#fTitle"))
+        check("시험 프리셋 → 종류",
+              await page3.get_attribute('#catSeg button[data-cat="exam"]', "aria-selected") == "true")
+        check("시험 프리셋 선택 표시",
+              await page3.get_attribute('#presetGrid button[data-preset="exam"]', "aria-pressed") == "true")
+        await page3.click('#presetGrid button[data-preset="anniv"]')
+        await page3.wait_for_timeout(150)
+        check("기념일 프리셋 → 제목", (await page3.input_value("#fTitle")) == "기념일",
+              await page3.input_value("#fTitle"))
+        check("기념일 프리셋 → 종류",
+              await page3.get_attribute('#catSeg button[data-cat="anniv"]', "aria-selected") == "true")
+        await page3.screenshot(path=os.path.join(SHOTS, "05_updated_add_390.png"))
+        check("05_updated_add_390.png", os.path.getsize(os.path.join(SHOTS, "05_updated_add_390.png")) > 20000)
 
         quick_labels = [t.strip() for t in await page3.locator("#dateQuick button").all_inner_texts()]
         check("며칠 뒤 버튼 7개", quick_labels == ["+1일", "+2일", "+3일", "+5일", "+1주", "+2주", "+1달"], str(quick_labels))
@@ -860,8 +927,8 @@ async def run():
         ctx7, page7 = await new_page(browser, seed=[])
         await goto(page7, port)
         await form_open(page7)
-        await page7.click('#presetGrid button[data-preset="ticket"]')
-        await page7.fill("#fMemo", "CGV 2매")
+        await page7.click('#presetGrid button[data-preset="anniv"]')
+        await page7.fill("#fMemo", "결혼 9주년")
         await page7.click("#addSave")
         await page7.wait_for_timeout(450)
         check("새 항목 1개", await page7.locator(".item").count() == 1)
@@ -869,7 +936,7 @@ async def run():
         await page7.wait_for_function("document.documentElement.dataset.ready === '1'")
         await page7.wait_for_timeout(200)
         check("새로고침해도 남아 있음", await page7.locator(".item").count() == 1
-              and "티켓·쿠폰" in (await page7.inner_text(".item")))
+              and "🎉 기념일" in (await page7.inner_text(".item")))
         check("새로고침해도 D-1", "D-1" in (await page7.inner_text(".item")))
 
         try:

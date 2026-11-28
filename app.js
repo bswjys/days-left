@@ -1,5 +1,5 @@
 /* 남은날수 · 생활 D-day
- *  - 세탁물 찾는 날, 베페 택배 예정일처럼 알림이 따로 안 오는 날짜를 1, 2, 3… 순서로 보여준다.
+ *  - 세탁물 찾는 날, 시험 날짜, 기념일처럼 알림이 따로 안 오는 날짜를 1, 2, 3… 순서로 보여준다.
  *  - 저장은 이 기기의 localStorage 에만. 사진은 크롭 후 900px 이하 JPEG 로 압축한다.
  */
 (() => {
@@ -11,21 +11,32 @@
   const CATS = [
     { id: 'laundry', label: '세탁물', emoji: '🧺' },
     { id: 'parcel', label: '택배예정', emoji: '📦' },
-    { id: 'booking', label: '베페/예약', emoji: '🎪' },
+    { id: 'exam', label: '시험', emoji: '📝' },
     { id: 'repair', label: '수리/AS', emoji: '🔧' },
     { id: 'document', label: '서류/민원', emoji: '📄' },
-    { id: 'ticket', label: '티켓/쿠폰', emoji: '🎟️' },
+    { id: 'anniv', label: '기념일', emoji: '🎉' },
     { id: 'etc', label: '기타', emoji: '📌' },
   ];
   const CAT = Object.fromEntries(CATS.map((c) => [c.id, c]));
 
+  /* 예전 버전에서 저장된 종류 키(베페/예약·티켓/쿠폰)도 그대로 살린다 */
+  const CAT_ALIAS = {
+    booking: 'exam', babyfair: 'exam', babyFair: 'exam', reservation: 'exam', test: 'exam',
+    ticket: 'anniv', coupon: 'anniv', couponTicket: 'anniv', anniversary: 'anniv',
+  };
+  const catId = (id) => {
+    if (CAT[id]) return id;
+    const alias = CAT_ALIAS[id];
+    return CAT[alias] ? alias : 'etc';
+  };
+
   const PRESETS = [
     { cat: 'laundry', title: '세탁물 찾기', label: '세탁물 찾기', glyph: '🧺' },
     { cat: 'parcel', title: '택배 도착예정', label: '택배 도착예정', glyph: '📦' },
-    { cat: 'booking', title: '베페 예약배송', label: '베페·예약배송', glyph: '🎪' },
+    { cat: 'exam', title: '시험', label: '시험', glyph: '📝' },
     { cat: 'repair', title: '수리/AS 찾기', label: '수리/AS 찾기', glyph: '🔧' },
     { cat: 'document', title: '서류·민원', label: '서류·민원', glyph: '📄' },
-    { cat: 'ticket', title: '티켓·쿠폰', label: '티켓·쿠폰', glyph: '🎟️' },
+    { cat: 'anniv', title: '기념일', label: '기념일', glyph: '🎉' },
   ];
 
   const QUICK = [
@@ -150,7 +161,7 @@
     return {
       id: typeof it.id === 'string' && it.id ? it.id : uid(),
       title: String(it.title || '').slice(0, 60),
-      cat: CAT[it.cat] ? it.cat : 'etc',
+      cat: catId(it.cat),
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '')) ? it.date : iso(today()),
       memo: String(it.memo || '').slice(0, 120),
       photo: typeof it.photo === 'string' ? it.photo : '',
@@ -281,7 +292,7 @@
         $('#emptyDesc').innerHTML = '다른 종류를 골라 보거나<br>검색어를 지워 보세요.';
       } else {
         $('#emptyTitle').textContent = '아직 챙길 게 없어요';
-        $('#emptyDesc').innerHTML = '세탁물 찾는 날, 베페 택배 예정일처럼<br>알림이 따로 안 오는 것들을 적어 두면<br><span class="empty-cta">＋ 새 항목으로 첫 날짜를 담아 보세요</span>';
+        $('#emptyDesc').innerHTML = '세탁물 찾는 날, 시험·기념일처럼<br>알림이 따로 안 오는 것들을 적어 두면<br><span class="empty-cta">＋ 새 항목으로 첫 날짜를 담아 보세요</span>';
       }
     }
   }
